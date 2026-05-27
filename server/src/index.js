@@ -21,7 +21,24 @@ app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
 app.use(express.json({ limit: '1mb' }));
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'Nepali Patro API' }));
+app.get('/api', (_req, res) => res.json({
+  ok: true,
+  name: 'DailyNepal API',
+  endpoints: [
+    '/api/health',
+    '/api/calendar',
+    '/api/converter',
+    '/api/rashifal',
+    '/api/rates',
+    '/api/holidays',
+    '/api/news',
+    '/api/blog',
+    '/api/radio',
+    '/api/weather',
+    '/api/admin'
+  ]
+}));
+app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'DailyNepal API' }));
 app.use('/api/calendar', calendarRouter);
 app.use('/api/converter', converterRouter);
 app.use('/api/rashifal', rashifalRouter);
@@ -41,5 +58,5 @@ app.use((err, _req, res, _next) => {
 
 app.listen(port, () => {
   startSchedulers();
-  console.log(`Nepali Patro API running on http://localhost:${port}/api`);
+  console.log(`DailyNepal API running on http://localhost:${port}/api`);
 });

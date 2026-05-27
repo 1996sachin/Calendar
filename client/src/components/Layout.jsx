@@ -1,4 +1,4 @@
-import { CalendarDays, CloudSun, Coins, Menu, Moon, Newspaper, Radio, Settings, Sun } from 'lucide-react';
+import { BookOpenText, CalendarDays, CloudSun, Coins, Menu, Moon, Newspaper, Radio, Settings, Sun } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useState } from 'react';
 
@@ -9,6 +9,7 @@ const links = [
   ['/rates', 'Rates', Coins],
   ['/holidays', 'Holidays', CalendarDays],
   ['/news', 'News', Newspaper],
+  ['/blog', 'Blog', BookOpenText],
   ['/radio', 'Radio', Radio],
   ['/weather', 'Weather', CloudSun],
   ['/admin', 'Admin', Settings]
@@ -29,10 +30,10 @@ export default function Layout() {
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
           <NavLink to="/" className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-md bg-accent-600 font-bold text-white">NP</div>
+            <div className="grid h-10 w-10 place-items-center rounded-md bg-accent-600 font-bold text-white">DN</div>
             <div>
-              <p className="text-lg font-bold leading-5">Nepali Patro</p>
-              <p className="text-xs text-slate-500">नेपाली पात्रो</p>
+              <p className="text-lg font-bold leading-5">DailyNepal</p>
+              <p className="text-xs text-slate-500">डेली नेपाल</p>
             </div>
           </NavLink>
           <nav className="hidden items-center gap-1 lg:flex">

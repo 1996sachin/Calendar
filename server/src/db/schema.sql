@@ -8,6 +8,21 @@ CREATE TABLE IF NOT EXISTS holidays (
   is_public BOOLEAN DEFAULT false
 );
 
+CREATE TABLE IF NOT EXISTS calendar_days (
+  id SERIAL PRIMARY KEY,
+  bs_year INTEGER NOT NULL,
+  bs_month INTEGER NOT NULL,
+  bs_day INTEGER NOT NULL,
+  ad_date DATE NOT NULL,
+  weekday VARCHAR(40),
+  tithi VARCHAR(80),
+  festival VARCHAR(180),
+  panchang JSONB DEFAULT '{}'::jsonb,
+  is_public_holiday BOOLEAN DEFAULT false,
+  UNIQUE(bs_year, bs_month, bs_day),
+  UNIQUE(ad_date)
+);
+
 CREATE TABLE IF NOT EXISTS blog_posts (
   id SERIAL PRIMARY KEY,
   title VARCHAR(220) NOT NULL,
@@ -38,6 +53,52 @@ CREATE TABLE IF NOT EXISTS rashifal (
   content TEXT NOT NULL,
   source_date DATE DEFAULT CURRENT_DATE,
   UNIQUE(sign, period, source_date)
+);
+
+CREATE TABLE IF NOT EXISTS forex_rates (
+  id SERIAL PRIMARY KEY,
+  source_date DATE NOT NULL,
+  currency VARCHAR(3) NOT NULL,
+  unit INTEGER DEFAULT 1,
+  buying NUMERIC(12, 4) NOT NULL,
+  selling NUMERIC(12, 4) NOT NULL,
+  provider VARCHAR(120) DEFAULT 'Nepal Rastra Bank',
+  UNIQUE(source_date, currency)
+);
+
+CREATE TABLE IF NOT EXISTS metal_rates (
+  id SERIAL PRIMARY KEY,
+  source_date DATE NOT NULL UNIQUE,
+  hallmark_gold NUMERIC(12, 2) NOT NULL,
+  tejabi_gold NUMERIC(12, 2) NOT NULL,
+  silver NUMERIC(12, 2) NOT NULL,
+  provider VARCHAR(120)
+);
+
+CREATE TABLE IF NOT EXISTS news_items (
+  id SERIAL PRIMARY KEY,
+  title VARCHAR(220) NOT NULL,
+  category VARCHAR(80) NOT NULL,
+  summary TEXT,
+  source VARCHAR(140),
+  url TEXT,
+  published_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS banners (
+  id SERIAL PRIMARY KEY,
+  title VARCHAR(180) NOT NULL,
+  placement VARCHAR(80) NOT NULL,
+  image_url TEXT NOT NULL,
+  link_url TEXT,
+  active BOOLEAN DEFAULT true,
+  sort_order INTEGER DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS weather_cache (
+  city VARCHAR(120) PRIMARY KEY,
+  payload JSONB NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS cached_rates (

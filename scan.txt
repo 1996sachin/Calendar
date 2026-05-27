@@ -1,0 +1,22 @@
+# Nmap 7.98 scan initiated Tue May 26 07:26:00 2026 as: nmap -sP -oN scan.txt 192.168.80.0/24
+Nmap scan report for 192.168.80.4
+Host is up (0.080s latency).
+Nmap scan report for 192.168.80.8
+Host is up (0.19s latency).
+Nmap scan report for 192.168.80.11
+Host is up (0.028s latency).
+Nmap scan report for 192.168.80.26
+Host is up (0.12s latency).
+Nmap scan report for 192.168.80.29
+Host is up (0.29s latency).
+Nmap scan report for 192.168.80.32
+Host is up (0.14s latency).
+Nmap scan report for 192.168.80.36
+Host is up (0.37s latency).
+Nmap scan report for 192.168.80.46
+Host is up (0.092s latency).
+Nmap scan report for 192.168.80.51
+Host is up (0.32s latency).
+Nmap scan report for 192.168.80.63
+Host is up (0.24s latency).
+# Nmap done at Tue May 26 07:26:34 2026 -- 256 IP addresses (10 hosts up) scanned in 33.54 seconds

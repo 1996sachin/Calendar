@@ -1,7 +1,11 @@
+import { holidays } from './sampleData.js';
+
 const bsEpoch = new Date(Date.UTC(2026, 3, 14));
 const bsEpochParts = { year: 2083, month: 1, day: 1 };
 export const bsMonths = ['Baisakh', 'Jestha', 'Ashadh', 'Shrawan', 'Bhadra', 'Ashwin', 'Kartik', 'Mangsir', 'Poush', 'Magh', 'Falgun', 'Chaitra'];
-const bsMonthDays = [31, 32, 31, 32, 31, 30, 30, 29, 30, 29, 30, 30];
+const bsMonthDays = [31, 32, 31, 31, 31, 31, 30, 29, 30, 29, 30, 30];
+const supportedYear = 2083;
+const supportedYearDays = bsMonthDays.reduce((total, days) => total + days, 0);
 const nepaliDays = ['Aaitabar', 'Sombar', 'Mangalbar', 'Budhabar', 'Bihibar', 'Shukrabar', 'Shanibar'];
 
 function daysBetween(a, b) {
@@ -10,7 +14,13 @@ function daysBetween(a, b) {
 
 export function adToBs(inputDate) {
   const date = new Date(`${inputDate}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) {
+    throw new Error('Invalid AD date');
+  }
   let offset = daysBetween(date, bsEpoch);
+  if (offset < 0 || offset >= supportedYearDays) {
+    throw new Error('Only dates within BS 2083 are supported');
+  }
   let year = bsEpochParts.year;
   let month = bsEpochParts.month;
   let day = bsEpochParts.day + offset;
@@ -36,10 +46,18 @@ export function adToBs(inputDate) {
 }
 
 export function bsToAd(year, month, day) {
+  year = Number(year);
+  month = Number(month);
+  day = Number(day);
+  if (year !== supportedYear) {
+    throw new Error('Only BS 2083 is supported');
+  }
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day) || month < 1 || month > 12 || day < 1 || day > bsMonthDays[month - 1]) {
+    throw new Error('Invalid BS date');
+  }
   let offset = 0;
-  for (let y = bsEpochParts.year; y < Number(year); y += 1) offset += bsMonthDays.reduce((a, b) => a + b, 0);
-  for (let m = 1; m < Number(month); m += 1) offset += bsMonthDays[m - 1];
-  offset += Number(day) - bsEpochParts.day;
+  for (let m = 1; m < month; m += 1) offset += bsMonthDays[m - 1];
+  offset += day - bsEpochParts.day;
   const date = new Date(bsEpoch.getTime() + offset * 86400000);
   return date.toISOString().slice(0, 10);
 }
@@ -50,12 +68,19 @@ export function getTithi(day) {
 }
 
 export function buildMonth(year = 2083, month = 2) {
+  year = Number(year);
+  month = Number(month);
+  if (year !== supportedYear || !Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) {
+    throw new Error('Invalid BS year or month');
+  }
   const totalDays = bsMonthDays[month - 1] || 30;
   return Array.from({ length: totalDays }, (_, index) => {
     const bsDay = index + 1;
     const adDate = bsToAd(year, month, bsDay);
     const date = new Date(`${adDate}T00:00:00Z`);
-    const holiday = sampleHolidayFor(month, bsDay);
+    const dayHolidays = holidays.filter((holiday) => holiday.bsDate === formatBsDate(year, month, bsDay));
+    const publicHoliday = dayHolidays.find((holiday) => holiday.public);
+    const holiday = publicHoliday || dayHolidays[0];
     return {
       bs: { year: Number(year), month: Number(month), day: bsDay, monthName: bsMonths[month - 1] },
       ad: adDate,
@@ -64,6 +89,7 @@ export function buildMonth(year = 2083, month = 2) {
       festival: holiday?.title || null,
       holidayType: holiday?.type || null,
       isPublicHoliday: holiday?.public || false,
+      holidays: dayHolidays,
       panchang: {
         sunrise: '05:12',
         sunset: '18:52',
@@ -74,14 +100,6 @@ export function buildMonth(year = 2083, month = 2) {
   });
 }
 
-function sampleHolidayFor(month, day) {
-  const key = `${month}-${day}`;
-  return {
-    '1-1': { title: 'Nepali New Year', type: 'national', public: true },
-    '1-11': { title: 'Loktantra Diwas', type: 'national', public: true },
-    '2-15': { title: 'Ganatantra Diwas', type: 'national', public: true },
-    '6-3': { title: 'Constitution Day', type: 'national', public: true },
-    '7-1': { title: 'Dashain Ghatasthapana', type: 'festival', public: true },
-    '8-1': { title: 'Tihar', type: 'festival', public: true }
-  }[key];
+export function formatBsDate(year, month, day) {
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }

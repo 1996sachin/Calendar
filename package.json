@@ -1,8 +1,8 @@
 {
-  "name": "nepali-patro",
+  "name": "daily-nepal",
   "private": true,
   "version": "1.0.0",
-  "description": "Full-stack Nepali Patro calendar, news, forex, weather, and admin app.",
+  "description": "Full-stack DailyNepal calendar, news, forex, weather, and admin app.",
   "scripts": {
     "dev": "concurrently \"npm run dev --workspace server\" \"npm run dev --workspace client\"",
     "build": "npm run build --workspace client",

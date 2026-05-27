@@ -6,6 +6,7 @@ import RashifalPage from './pages/RashifalPage.jsx';
 import RatesPage from './pages/RatesPage.jsx';
 import HolidaysPage from './pages/HolidaysPage.jsx';
 import NewsPage from './pages/NewsPage.jsx';
+import BlogPage from './pages/BlogPage.jsx';
 import RadioPage from './pages/RadioPage.jsx';
 import WeatherPage from './pages/WeatherPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
@@ -20,6 +21,8 @@ export default function App() {
         <Route path="/rates" element={<RatesPage />} />
         <Route path="/holidays" element={<HolidaysPage />} />
         <Route path="/news" element={<NewsPage />} />
+        <Route path="/blog" element={<BlogPage />} />
+        <Route path="/blog/:slug" element={<BlogPage />} />
         <Route path="/radio" element={<RadioPage />} />
         <Route path="/weather" element={<WeatherPage />} />
         <Route path="/admin" element={<AdminPage />} />

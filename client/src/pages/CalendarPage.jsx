@@ -8,12 +8,32 @@ import { api } from '../services/api.js';
 const months = ['Baisakh', 'Jestha', 'Ashadh', 'Shrawan', 'Bhadra', 'Ashwin', 'Kartik', 'Mangsir', 'Poush', 'Magh', 'Falgun', 'Chaitra'];
 
 export default function CalendarPage() {
+  const [year, setYear] = useState(2083);
   const [month, setMonth] = useState(2);
   const [view, setView] = useState('bs');
   const [selected, setSelected] = useState(null);
-  const { data, loading, error } = useApi(() => api.get(`/calendar?year=2083&month=${month}`).then((r) => r.data), [month]);
+  const { data, loading, error } = useApi(() => api.get(`/calendar?year=${year}&month=${month}&type=${view}`).then((r) => r.data), [year, month, view]);
+  const days = Array.isArray(data?.days) ? data.days : [];
+  const invalidData = data && !Array.isArray(data.days);
   const todayAd = new Date().toISOString().slice(0, 10);
-  const blanks = useMemo(() => data?.days?.[0] ? new Date(`${data.days[0].ad}T00:00:00Z`).getUTCDay() : 0, [data]);
+  const blanks = useMemo(() => days[0] ? new Date(`${days[0].ad}T00:00:00Z`).getUTCDay() : 0, [days]);
+
+  function moveMonth(delta) {
+    const next = month + delta;
+    if (next < 1) {
+      return;
+    }
+    if (next > 12) {
+      return;
+    }
+    setMonth(next);
+  }
+
+  function goToday() {
+    if (!data?.today) return;
+    setYear(data.today.year);
+    setMonth(data.today.month);
+  }
 
   return (
     <>
@@ -24,22 +44,24 @@ export default function CalendarPage() {
           <p className="text-sm text-slate-500">Bikram Sambat, Gregorian dates, tithi, panchang, festivals and holidays.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button className="btn btn-ghost" onClick={() => setMonth(Math.max(1, month - 1))}><ChevronLeft size={16} />Prev</button>
-          <div className="panel rounded-md px-4 py-2 font-semibold">{months[month - 1]} 2083</div>
-          <button className="btn btn-ghost" onClick={() => setMonth(Math.min(12, month + 1))}>Next<ChevronRight size={16} /></button>
+          <button className="btn btn-ghost disabled:opacity-50" disabled={month === 1} onClick={() => moveMonth(-1)}><ChevronLeft size={16} />Prev</button>
+          <div className="panel rounded-md px-4 py-2 font-semibold">{months[month - 1]} {year}</div>
+          <button className="btn btn-ghost disabled:opacity-50" disabled={month === 12} onClick={() => moveMonth(1)}>Next<ChevronRight size={16} /></button>
+          <button className="btn btn-ghost" onClick={goToday}>Today</button>
           <button className="btn btn-primary" onClick={() => setView(view === 'bs' ? 'ad' : 'bs')}>{view === 'bs' ? 'BS View' : 'AD View'}</button>
         </div>
       </section>
       {loading && <Loading label="Loading calendar" />}
       {error && <ErrorBox error={error} />}
-      {data && (
+      {invalidData && <ErrorBox error="Calendar data was not returned in the expected format. Check the API base URL and server route." />}
+      {data && !invalidData && (
         <div className="panel overflow-hidden rounded-md">
           <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-100 text-center text-xs font-semibold uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-900">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => <div className="p-3" key={day}>{day}</div>)}
           </div>
-          <div className="grid grid-cols-7">
+          <div className="grid grid-cols-7 overflow-x-auto">
             {Array.from({ length: blanks }).map((_, i) => <div key={`b-${i}`} className="min-h-24 border-b border-r border-slate-100 dark:border-slate-800" />)}
-            {data.days.map((day) => {
+            {days.map((day) => {
               const today = day.ad === todayAd;
               return (
                 <button key={day.ad} onClick={() => setSelected(day)} className={`min-h-24 border-b border-r border-slate-100 p-2 text-left transition hover:bg-brand-50 dark:border-slate-800 dark:hover:bg-slate-800 ${today ? 'bg-emerald-50 dark:bg-emerald-950/40' : ''}`}>
@@ -48,7 +70,7 @@ export default function CalendarPage() {
                     <span className="text-xs text-slate-400">{view === 'bs' ? day.ad.slice(5) : `${day.bs.month}/${day.bs.day}`}</span>
                   </div>
                   <p className="mt-2 truncate text-xs text-slate-500">{day.tithi}</p>
-                  {day.festival && <p className="mt-1 truncate text-xs font-semibold text-accent-600">{day.festival}</p>}
+                  {day.holidays?.length > 0 && <p className="mt-1 truncate text-xs font-semibold text-accent-600">{day.holidays.map((holiday) => holiday.title).join(', ')}</p>}
                 </button>
               );
             })}
@@ -73,7 +95,7 @@ function DateModal({ day, onClose }) {
         </div>
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
           <Info label="Tithi" value={day.tithi} />
-          <Info label="Festival" value={day.festival || 'None'} />
+          <Info label="Festival" value={day.holidays?.map((holiday) => holiday.title).join(', ') || day.festival || 'None'} />
           <Info label="Public Holiday" value={day.isPublicHoliday ? 'Yes' : 'No'} />
           <Info label="Sunrise" value={day.panchang.sunrise} />
           <Info label="Sunset" value={day.panchang.sunset} />
